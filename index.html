@@ -1,1002 +1,270 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Optimistic Guy — $OG</title>
-<link rel="icon" type="image/x-icon" href="favicon.ico">
-<style>
-  @import url('https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Special+Elite&display=swap');
-
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-
-  :root {
-    --yellow:  #f5c842;
-    --orange:  #e8711a;
-    --brown:   #7a4010;
-    --smoke:   #2b2218;
-    --cream:   #f0dfa0;
-    --outline: #1a1008;
-  }
-
-  html { scroll-behavior: smooth; }
-
-  body {
-    background-color: var(--smoke);
-    color: var(--cream);
-    font-family: 'Special Elite', serif;
-    overflow-x: hidden;
-  }
-
-  /* ============ HERO ============ */
-  .hero {
-    position: relative;
-    height: 100vh;
-    min-height: 600px;
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    overflow: hidden;
-  }
-
-  .hero-bg {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-  }
-
-  .hero-bg video {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    filter: brightness(0.8) saturate(1.1);
-  }
-
-  /* overlay: затемняет только верх и низ, центр прозрачный */
-  .hero-smoke {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      to bottom,
-      rgba(15,8,2,0.88) 0%,
-      rgba(15,8,2,0.0)  28%,
-      rgba(15,8,2,0.0)  65%,
-      rgba(15,8,2,0.92) 100%
-    );
-    pointer-events: none;
-  }
-
-  /* верхняя панель: лого + подзаголовок */
-  .hero-top {
-    position: relative;
-    z-index: 3;
-    text-align: center;
-    padding: 36px 20px 0;
-    flex-shrink: 0;
-  }
-
-  .hero-title {
-    font-family: 'Permanent Marker', cursive;
-    font-size: clamp(3.5rem, 13vw, 8rem);
-    line-height: 0.95;
-    color: var(--yellow);
-    text-shadow:
-      3px  3px  0 var(--outline),
-     -3px -3px  0 var(--outline),
-      3px -3px  0 var(--outline),
-     -3px  3px  0 var(--outline),
-      0    6px 28px rgba(0,0,0,0.9);
-    letter-spacing: 2px;
-  }
-
-  .hero-sub {
-    font-family: 'Special Elite', serif;
-    font-size: clamp(0.85rem, 2.5vw, 1.15rem);
-    color: var(--cream);
-    letter-spacing: 6px;
-    margin-top: 8px;
-    text-shadow: 1px 1px 4px rgba(0,0,0,0.9);
-    opacity: 0.85;
-    text-transform: uppercase;
-  }
-
-  /* растяжка по центру — пёс виден */
-  .hero-spacer { flex: 1; }
-
-  /* нижняя панель: CA + соцсети */
-  .hero-bottom {
-    position: relative;
-    z-index: 3;
-    padding: 0 24px 36px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 20px;
-  }
-
-  /* CA */
-  .ca-block {
-    text-align: center;
-  }
-
-  .ca-label {
-    font-family: 'Special Elite', serif;
-    font-size: 0.7rem;
-    letter-spacing: 5px;
-    color: var(--orange);
-    text-transform: uppercase;
-    margin-bottom: 8px;
-  }
-
-  .ca-box {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    background: rgba(10,5,0,0.75);
-    border: 2px solid var(--brown);
-    box-shadow: 3px 3px 0 var(--outline);
-    padding: 11px 18px;
-    cursor: pointer;
-    transition: background 0.15s;
-    backdrop-filter: blur(4px);
-  }
-
-  .ca-box:hover { background: rgba(232,113,26,0.18); }
-
-  .ca-text {
-    font-family: 'Courier New', monospace;
-    font-size: clamp(0.58rem, 1.4vw, 0.82rem);
-    color: var(--yellow);
-    letter-spacing: 0;
-    white-space: nowrap;
-  }
-
-  .ca-icon {
-    flex-shrink: 0;
-    color: var(--orange);
-    width: 16px;
-    height: 16px;
-    transition: transform 0.15s;
-  }
-  .ca-box:hover .ca-icon { transform: scale(1.2); }
-
-  .ca-copied {
-    font-family: 'Special Elite', serif;
-    font-size: 0.7rem;
-    letter-spacing: 3px;
-    color: var(--yellow);
-    height: 16px;
-    margin-top: 5px;
-    opacity: 0;
-    transition: opacity 0.2s;
-  }
-  .ca-copied.show { opacity: 1; }
-
-  /* соцсети */
-  .socials {
-    display: flex;
-    gap: 16px;
-    align-items: center;
-  }
-
-  .social-link {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 22px;
-    background: rgba(10,5,0,0.7);
-    border: 2px solid var(--brown);
-    box-shadow: 3px 3px 0 var(--outline);
-    color: var(--cream);
-    text-decoration: none;
-    font-family: 'Special Elite', serif;
-    font-size: 0.85rem;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    transition: background 0.15s, transform 0.1s, box-shadow 0.1s;
-    backdrop-filter: blur(4px);
-  }
-
-  .social-link:hover {
-    background: rgba(232,113,26,0.22);
-    transform: translate(-2px, -2px);
-    box-shadow: 5px 5px 0 var(--outline);
-    color: var(--yellow);
-  }
-
-  .social-link svg {
-    width: 18px;
-    height: 18px;
-    fill: currentColor;
-    flex-shrink: 0;
-  }
-
-  /* ============ MARQUEE ============ */
-  .marquee-wrap {
-    background: var(--orange);
-    border-top: 3px solid var(--outline);
-    border-bottom: 3px solid var(--outline);
-    padding: 10px 0;
-    overflow: hidden;
-  }
-
-  .marquee-track {
-    display: flex;
-    white-space: nowrap;
-    animation: marquee 14s linear infinite;
-  }
-
-  .marquee-track span {
-    font-family: 'Permanent Marker', cursive;
-    font-size: 1rem;
-    letter-spacing: 4px;
-    color: var(--outline);
-    padding: 0 40px;
-  }
-
-  @keyframes marquee {
-    from { transform: translateX(0); }
-    to   { transform: translateX(-50%); }
-  }
-
-  /* ============ SECTIONS ============ */
-  .section {
-    max-width: 960px;
-    margin: 0 auto;
-    padding: 80px 24px;
-  }
-
-  .section-title {
-    font-family: 'Permanent Marker', cursive;
-    font-size: clamp(2rem, 6vw, 3.5rem);
-    color: var(--yellow);
-    text-shadow: 3px 3px 0 var(--outline);
-    margin-bottom: 40px;
-    text-align: center;
-    letter-spacing: 2px;
-  }
-
-  /* ============ CARD FRAME ============ */
-  .card {
-    background: rgba(30, 18, 6, 0.85);
-    border: 3px solid var(--brown);
-    box-shadow: 6px 6px 0 var(--outline), 0 0 40px rgba(232,113,26,0.12);
-    padding: 36px 32px;
-    margin-bottom: 32px;
-    position: relative;
-  }
-
-  .card::before {
-    content: '';
-    position: absolute;
-    inset: 4px;
-    border: 1px solid rgba(245,200,66,0.15);
-    pointer-events: none;
-  }
-
-  /* ============ ABOUT ============ */
-  .about-text {
-    font-size: 1.1rem;
-    line-height: 1.9;
-    color: var(--cream);
-    text-align: center;
-    max-width: 680px;
-    margin: 0 auto;
-  }
-
-  .about-text strong {
-    color: var(--yellow);
-    font-family: 'Permanent Marker', cursive;
-    font-size: 1.15em;
-  }
-
-  /* ============ STATS ============ */
-  .stats-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 20px;
-  }
-
-  .stat {
-    background: rgba(30,18,6,0.9);
-    border: 3px solid var(--brown);
-    box-shadow: 4px 4px 0 var(--outline);
-    padding: 28px 16px;
-    text-align: center;
-  }
-
-  .stat-val {
-    display: block;
-    font-family: 'Permanent Marker', cursive;
-    font-size: 2.2rem;
-    color: var(--yellow);
-    text-shadow: 2px 2px 0 var(--outline);
-    line-height: 1;
-  }
-
-  .stat-lbl {
-    display: block;
-    font-size: 0.8rem;
-    letter-spacing: 3px;
-    color: var(--orange);
-    margin-top: 8px;
-    text-transform: uppercase;
-  }
-
-  /* ============ TOKENOMICS ============ */
-  .token-rows {
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-  }
-
-  .token-row {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-  }
-
-  .token-lbl {
-    width: 170px;
-    font-size: 0.95rem;
-    color: var(--cream);
-    letter-spacing: 1px;
-    flex-shrink: 0;
-    text-transform: uppercase;
-  }
-
-  .bar-bg {
-    flex: 1;
-    height: 22px;
-    background: rgba(255,255,255,0.06);
-    border: 2px solid var(--brown);
-    overflow: hidden;
-  }
-
-  .bar-fill {
-    height: 100%;
-    background: linear-gradient(90deg, var(--brown), var(--orange), var(--yellow));
-  }
-
-  .bar-pct {
-    width: 48px;
-    text-align: right;
-    color: var(--orange);
-    font-size: 1rem;
-    flex-shrink: 0;
-  }
-
-  /* ============ HOW TO BUY ============ */
-  .steps-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 20px;
-  }
-
-  .step {
-    background: rgba(30,18,6,0.9);
-    border: 3px solid var(--brown);
-    box-shadow: 4px 4px 0 var(--outline);
-    padding: 28px 20px 28px;
-    text-align: center;
-    transition: transform 0.15s, box-shadow 0.15s;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .step:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: 6px 6px 0 var(--outline);
-  }
-
-  .step-num {
-    font-family: 'Permanent Marker', cursive;
-    font-size: 3rem;
-    color: var(--orange);
-    text-shadow: 2px 2px 0 var(--outline);
-    line-height: 1;
-    position: relative;
-    z-index: 1;
-  }
-
-  .step-ttl {
-    font-family: 'Permanent Marker', cursive;
-    font-size: 1.2rem;
-    color: var(--yellow);
-    margin: 8px 0 10px;
-    letter-spacing: 1px;
-    position: relative;
-    z-index: 1;
-  }
-
-  .step-txt {
-    font-size: 0.88rem;
-    color: #c8b88a;
-    line-height: 1.6;
-    position: relative;
-    z-index: 1;
-  }
-
-  .step-fire {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    height: 130px;
-    object-fit: cover;
-    object-position: bottom center;
-    pointer-events: none;
-    opacity: 0.45;
-    z-index: 0;
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.6) 40%, black 75%);
-    mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.6) 40%, black 75%);
-  }
-
-  /* ============ CONTRACT ============ */
-  .contract-wrap {
-    text-align: center;
-    margin-top: 48px;
-  }
-
-  .contract-lbl {
-    font-size: 0.75rem;
-    letter-spacing: 5px;
-    color: var(--orange);
-    text-transform: uppercase;
-    margin-bottom: 10px;
-  }
-
-  .contract-box {
-    display: inline-block;
-    background: rgba(10,5,0,0.8);
-    border: 2px solid var(--brown);
-    box-shadow: 4px 4px 0 var(--outline);
-    padding: 14px 28px;
-    font-family: 'Courier New', monospace;
-    font-size: clamp(0.7rem, 2vw, 0.95rem);
-    color: var(--yellow);
-    cursor: pointer;
-    word-break: break-all;
-    transition: background 0.15s;
-    max-width: 600px;
-  }
-
-  .contract-box:hover { background: rgba(232,113,26,0.12); }
-
-  /* ============ BIG CTA ============ */
-  .cta-section {
-    text-align: center;
-    padding: 60px 24px 80px;
-    border-top: 2px solid var(--brown);
-  }
-
-  .cta-tagline {
-    font-family: 'Permanent Marker', cursive;
-    font-size: clamp(1.5rem, 5vw, 3rem);
-    color: var(--cream);
-    text-shadow: 2px 2px 0 var(--outline);
-    margin-bottom: 28px;
-    letter-spacing: 2px;
-  }
-
-  .cta-tagline span { color: var(--yellow); }
-
-  .btn-buy {
-    display: inline-block;
-    padding: 18px 58px;
-    background: var(--yellow);
-    color: var(--outline);
-    font-family: 'Permanent Marker', cursive;
-    font-size: 1.6rem;
-    letter-spacing: 4px;
-    text-decoration: none;
-    border: 3px solid var(--outline);
-    box-shadow: 6px 6px 0 var(--outline);
-    transition: transform 0.1s, box-shadow 0.1s;
-  }
-
-  .btn-buy:hover {
-    transform: translate(-3px, -3px);
-    box-shadow: 9px 9px 0 var(--outline);
-  }
-
-  /* ============ DIVIDER ============ */
-  .divider {
-    border: none;
-    border-top: 2px solid rgba(122,64,16,0.35);
-    max-width: 960px;
-    margin: 0 auto;
-  }
-
-  /* ============ BG1 WRAPPER (By the Numbers + How to Buy) ============ */
-  .bg1-wrap {
-    position: relative;
-    background: url('bg1.jpg') center center / cover no-repeat;
-  }
-
-  .bg1-wrap::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: rgba(20, 10, 2, 0.72);
-    pointer-events: none;
-  }
-
-  .bg1-wrap .section,
-  .bg1-wrap .divider,
-  .bg1-wrap #fireCanvas {
-    position: relative;
-    z-index: 1;
-  }
-
-  /* ============ FOOTER ============ */
-  footer {
-    text-align: center;
-    padding: 32px 20px 48px;
-    font-size: 0.78rem;
-    color: rgba(200,180,140,0.45);
-    line-height: 2;
-    letter-spacing: 1px;
-  }
-
-  /* ============ SUBTLE FIRE CANVAS (bottom only) ============ */
-  #fireCanvas {
-    display: block;
-    width: 100%;
-    height: 120px;
-    pointer-events: none;
-    opacity: 0.55;
-    margin-top: -4px;
-  }
-
-  /* ============ MEME QUOTE ============ */
-  .meme-quote {
-    font-family: 'Permanent Marker', cursive;
-    font-size: clamp(1.4rem, 5vw, 2.8rem);
-    color: var(--yellow);
-    text-shadow: 3px 3px 0 var(--outline);
-    text-align: center;
-    padding: 50px 24px;
-    letter-spacing: 2px;
-    border-top: 2px solid var(--brown);
-    border-bottom: 2px solid var(--brown);
-    background: rgba(0,0,0,0.25);
-  }
-
-  .meme-quote span {
-    display: block;
-    font-family: 'Special Elite', serif;
-    font-size: 0.55em;
-    color: var(--orange);
-    margin-top: 12px;
-    letter-spacing: 4px;
-  }
-
-  /* ============ SOUND BUTTON ============ */
-  #soundBtn {
-    position: fixed;
-    bottom: 28px;
-    right: 28px;
-    z-index: 999;
-    width: 52px;
-    height: 52px;
-    background: rgba(10,5,0,0.82);
-    border: 2px solid var(--brown);
-    box-shadow: 3px 3px 0 var(--outline);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.5rem;
-    transition: background 0.15s, transform 0.1s;
-    backdrop-filter: blur(6px);
-    user-select: none;
-  }
-
-  #soundBtn:hover {
-    background: rgba(232,113,26,0.25);
-    transform: translate(-1px, -1px);
-    box-shadow: 4px 4px 0 var(--outline);
-  }
-
-  #soundBtn.playing {
-    border-color: var(--yellow);
-    box-shadow: 3px 3px 0 var(--outline), 0 0 12px rgba(245,200,66,0.4);
-  }
-
-  /* hint shown once on load */
-  #soundHint {
-    position: fixed;
-    bottom: 88px;
-    right: 28px;
-    z-index: 999;
-    background: rgba(10,5,0,0.85);
-    border: 1px solid var(--brown);
-    padding: 6px 12px;
-    font-family: 'Special Elite', serif;
-    font-size: 0.72rem;
-    color: var(--cream);
-    letter-spacing: 2px;
-    white-space: nowrap;
-    pointer-events: none;
-    opacity: 0;
-    transform: translateY(4px);
-    transition: opacity 0.3s, transform 0.3s;
-  }
-
-  #soundHint.show {
-    opacity: 1;
-    transform: translateY(0);
-  }
-</style>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Floppy Caracal</title>
+    <link rel="stylesheet" href="./src/css/main.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
 </head>
 <body>
 
-<!-- ===== HERO ===== -->
-<section class="hero">
-  <div class="hero-bg">
-    <video autoplay muted loop playsinline>
-      <source src="bg.mp4" type="video/mp4">
-    </video>
-  </div>
-  <div class="hero-smoke"></div>
+<header class="header">
+    <div class="logo"> <img src="src/images/logo.png" alt="Floppy Caracal"/><span>FLOPPY<br>CARACAL</span></div>
 
-  <!-- TOP: title only -->
-  <div class="hero-top">
-    <h1 class="hero-title">$OG</h1>
-    <div class="hero-sub">Optimistic Guy &nbsp;·&nbsp; "This is fine."</div>
-  </div>
+    <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true"/>
 
-  <!-- CENTER: empty so the character shows -->
-  <div class="hero-spacer"></div>
 
-  <!-- BOTTOM: CA + socials -->
-  <div class="hero-bottom">
-    <div class="ca-block">
-      <div class="ca-label">Contract Address</div>
-      <div class="ca-box" onclick="copyCA(this)">
-        <span class="ca-text">8dgXXcuXFsbJrve3euwbThR7PssgeTFzBw9Zg1dGpump</span>
-        <svg class="ca-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-          <path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z"/>
-        </svg>
-      </div>
-      <div class="ca-copied" id="caCopied">Copied!</div>
+    <nav class="nav-menu">
+        <a href="#hero">Home</a>
+        <a href="#about">About</a>
+        <a href="#tokenomics">Tokenomics</a>
+        <a href="#roadmap">Roadmap</a>
+        <a href="#memes">Meme Vault</a>
+    </nav>
+
+    <div class="header-actions">
+        <a class="icon" href="#">✈</a>
+        <a class="icon" href="#">𝕏</a>
+        <a class="buy" href="#">Buy $FLOPCAT</a>
+    </div>
+    <label for="nav-toggle" class="nav-burger" aria-label="Open menu">
+        <span></span>
+        <span></span>
+        <span></span>
+    </label>
+</header>
+
+<section class="hero" id="hero">
+    <div class="hero-text">
+        <span class="tag">$FLOPCAT</span>
+        <h1>Floppy<br>Caracal</h1>
+        <h2>The wildest cat on-chain.</h2>
+        <p>Big ears. Serious face.<br>No roadmap. No promises.<br>Just caracal energy.</p>
+
+        <div class="buttons">
+            <a class="btn primary" href="#">✈ Buy $FLOPCAT</a>
+            <a class="btn secondary" href="#">✈ Join Telegram</a>
+        </div>
+        <div class="ca-card">
+            <h3 class="ca-title">Contract Address (CA)</h3>
+            <div class="ca-field">
+                <code class="ca-address" id="ca-address">NV2RYH954cTJ3ckFUpvfqaQXU4ARqqDH3562nFSpump</code>
+                <button type="button" class="ca-copy" aria-label="Copy contract address" data-copy="#ca-address">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="2"/>
+                        <path d="M6 16V6a2 2 0 0 1 2-2h10" stroke="currentColor" stroke-width="2"
+                              stroke-linecap="round"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
     </div>
 
-    <a class="btn-buy" href="https://swap.pump.fun/?input=So11111111111111111111111111111111111111112&output=8dgXXcuXFsbJrve3euwbThR7PssgeTFzBw9Zg1dGpump" target="_blank" rel="noopener">Buy $OG</a>
-
-    <div class="socials">
-      <!-- Telegram -->
-      <a class="social-link" href="https://t.me/optimistic_guy_meme" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-          <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12L6.92 13.617l-2.96-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.228.942z"/>
-        </svg>
-        Telegram
-      </a>
-
-      <!-- X (Twitter) -->
-      <a class="social-link" href="https://x.com/Optimistic__Guy" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-          <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
-        </svg>
-        X
-      </a>
-
-      <!-- Dexscreener -->
-      <a class="social-link" href="https://dexscreener.com/solana/dmm3kssknldonjzhnejcaytprqa9yxqxigzbqbwtcv6m" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l7 4.5-7 4.5z"/>
-        </svg>
-        Dexscreener
-      </a>
+    <div class="hero-image">
+        <img src="src/images/img_1.png" alt="Floppy Caracal"/>
     </div>
-  </div>
 </section>
 
-<!-- ===== MARQUEE ===== -->
-<div class="marquee-wrap">
-  <div class="marquee-track">
-    <span>THIS IS FINE</span>
-    <span>&#8226;</span>
-    <span>BUY $OG</span>
-    <span>&#8226;</span>
-    <span>EVERYTHING IS FINE</span>
-    <span>&#8226;</span>
-    <span>TO THE MOON</span>
-    <span>&#8226;</span>
-    <span>NOT FINANCIAL ADVICE</span>
-    <span>&#8226;</span>
-    <span>THIS IS FINE</span>
-    <span>&#8226;</span>
-    <span>BUY $OG</span>
-    <span>&#8226;</span>
-    <span>EVERYTHING IS FINE</span>
-    <span>&#8226;</span>
-    <span>TO THE MOON</span>
-    <span>&#8226;</span>
-    <span>NOT FINANCIAL ADVICE</span>
-    <span>&#8226;</span>
-  </div>
-</div>
+<section class="about" id="about">
+    <div class="about-text">
+        <span class="section-label">WHO IS FLOPPY?</span>
+        <h2>Who is<br>Floppy? 🐾</h2>
+        <p>
+            Floppy Caracal is a desert-born meme creature with oversized ears and an even bigger attitude.
+        </p>
+        <p>
+            He doesn't chase trends.<br>
+            He doesn't explain himself.<br>
+            He just stares.
+        </p>
 
-<!-- ===== ABOUT ===== -->
-<section class="section">
-  <h2 class="section-title">What is Optimistic Guy?</h2>
-  <div class="card">
-    <p class="about-text">
-  He bought at the peak. Everything looked unstoppable. Charts were green, confidence was high, and he believed this was just the beginning.<br><br>
+    </div>
 
-  Then the market turned.<br><br>
+    <div class="about-card image-card">
+        <img src="src/images/img_14.png" alt="Caracal" loading="lazy"/>
+    </div>
 
-  Prices fell. Hype disappeared. His portfolio became a lesson he didn’t expect to learn.<br><br>
-
-  <strong>Now he’s still here — and somehow, still optimistic.</strong><br><br>
-
-  Optimistic Guy ($OG) is a meme coin for those who’ve seen the worst, survived the noise, and decided that “this is fine” is a strategy.
-  No roadmap. No promises. Just chaos, calm, and questionable confidence.
-</p>
-  </div>
+    <div class="info-card">
+        <div><span>🐾 Species</span><b>Caracal</b></div>
+        <div><span>😐 Mood</span><b>Judging</b></div>
+        <div><span>🦊 Ears</span><b>Massive</b></div>
+        <div><span>🎯 Mission</span><b>Dominate meme season</b></div>
+    </div>
 </section>
 
-<!-- ===== MEME QUOTE ===== -->
-<div class="meme-quote">
-  "This is fine."
-  <span>— Optimistic Guy, probably your portfolio, definitely $OG holders</span>
-</div>
+<section class="stats">
+    <h2>Real-time on-chain stats</h2>
 
-<div class="bg1-wrap">
+    <div class="stats-grid">
+        <div class="stat-card">
+            <span>👥 Holders</span>
+            <h3>12,543</h3>
+            <p>+2.4%</p>
+        </div>
 
-<!-- ===== STATS ===== -->
-<section class="section">
-  <h2 class="section-title">By the Numbers</h2>
-  <div class="stats-grid">
+        <div class="stat-card">
+            <span>📈 Market Cap</span>
+            <h3>$2.35M</h3>
+            <p>+5.7%</p>
+        </div>
 
-    <div class="stat">
-      <span class="stat-val">0%</span>
-      <span class="stat-lbl">Tax</span>
+        <div class="stat-card">
+            <span>📊 Volume (24h)</span>
+            <h3>$342.1K</h3>
+            <p>+12.3%</p>
+        </div>
+
+        <div class="stat-card">
+            <span>💧 Liquidity</span>
+            <h3>$586.7K</h3>
+            <p>+3.1%</p>
+        </div>
     </div>
-    <div class="stat">
-      <span class="stat-val">100%</span>
-      <span class="stat-lbl">On Fire</span>
-    </div>
-    <div class="stat">
-      <span class="stat-val">Fine</span>
-      <span class="stat-lbl">Everything is</span>
-    </div>
-  </div>
-
-
 </section>
 
-<hr class="divider">
+<section class="memes" id="memes">
+    <h2>Meme Vault</h2>
+    <p>Some memes. Many ears. Zero regrets.</p>
 
-<!-- ===== HOW TO BUY ===== -->
-<section class="section">
-  <h2 class="section-title">How to Buy</h2>
-  <div class="steps-grid">
-    <div class="step">
-      <div class="step-num">01</div>
-      <div class="step-ttl">Get a Wallet</div>
-      <p class="step-txt">Download Phantom. This is your cup of coffee.</p>
-      <img class="step-fire" src="https://media.giphy.com/media/3o85xJY1FaLzqeoBGw/giphy.gif" alt="">
+    <div class="meme-swiper swiper">
+        <div class="swiper-wrapper">
+            <div class="swiper-slide">
+                <div class="meme-slide">
+                    <img src="src/images/img_2.png" alt="Floppy Caracal meme 1" loading="lazy"/>
+                </div>
+            </div>
+            <div class="swiper-slide">
+                <div class="meme-slide">
+                    <img src="src/images/img_3.png" alt="Floppy Caracal meme 2" loading="lazy"/>
+                </div>
+            </div>
+            <div class="swiper-slide">
+                <div class="meme-slide">
+                    <img src="src/images/img_4.png" alt="Floppy Caracal meme 3" loading="lazy"/>
+                </div>
+            </div>
+            <div class="swiper-slide">
+                <div class="meme-slide">
+                    <img src="src/images/img_5.png" alt="Floppy Caracal meme 4" loading="lazy"/>
+                </div>
+            </div>
+            <div class="swiper-slide">
+                <div class="meme-slide">
+                    <img src="src/images/img_6.png" alt="Floppy Caracal meme 4" loading="lazy"/>
+                </div>
+            </div>
+            <div class="swiper-slide">
+                <div class="meme-slide">
+                    <img src="src/images/img_7.png" alt="Floppy Caracal meme 4" loading="lazy"/>
+                </div>
+            </div>
+            <div class="swiper-slide">
+                <div class="meme-slide">
+                    <img src="src/images/img_8.png" alt="Floppy Caracal meme 4" loading="lazy"/>
+                </div>
+            </div>
+            <div class="swiper-slide">
+                <div class="meme-slide">
+                    <img src="src/images/img_9.png" alt="Floppy Caracal meme 4" loading="lazy"/>
+                </div>
+            </div>
+            <div class="swiper-slide">
+                <div class="meme-slide">
+                    <img src="src/images/img_10.png" alt="Floppy Caracal meme 4" loading="lazy"/>
+                </div>
+            </div>
+            <div class="swiper-slide">
+                <div class="meme-slide">
+                    <img src="src/images/img_11.png" alt="Floppy Caracal meme 4" loading="lazy"/>
+                </div>
+            </div>
+            <div class="swiper-slide">
+                <div class="meme-slide">
+                    <img src="src/images/img_12.png" alt="Floppy Caracal meme 4" loading="lazy"/>
+                </div>
+            </div>
+            <div class="swiper-slide">
+                <div class="meme-slide">
+                    <img src="src/images/img_13.png" alt="Floppy Caracal meme 4" loading="lazy"/>
+                </div>
+            </div>
+        </div>
+        <button type="button" class="swiper-button-prev meme-nav" aria-label="Previous meme">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </button>
+        <button type="button" class="swiper-button-next meme-nav" aria-label="Next meme">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </button>
+        <div class="swiper-pagination"></div>
     </div>
-    <div class="step">
-      <div class="step-num">02</div>
-      <div class="step-ttl">Get SOL</div>
-      <p class="step-txt">Buy SOL on any exchange and transfer it to your wallet.</p>
-      <img class="step-fire" src="https://media.giphy.com/media/3o85xJY1FaLzqeoBGw/giphy.gif" alt="">
-    </div>
-    <div class="step">
-      <div class="step-num">03</div>
-      <div class="step-ttl">Swap to $OG</div>
-      <p class="step-txt">Go to pump.fun. Paste the contract address. Swap.</p>
-      <img class="step-fire" src="https://media.giphy.com/media/3o85xJY1FaLzqeoBGw/giphy.gif" alt="">
-    </div>
-    <div class="step">
-      <div class="step-num">04</div>
-      <div class="step-ttl">Sit Back</div>
-      <p class="step-txt">Watch everything burn around you. Sip coffee. This is fine.</p>
-      <img class="step-fire" src="https://media.giphy.com/media/3o85xJY1FaLzqeoBGw/giphy.gif" alt="">
-    </div>
-  </div>
 </section>
 
-<!-- ===== SUBTLE FIRE ===== -->
-<canvas id="fireCanvas"></canvas>
+<section class="tokenomics" id="tokenomics">
+    <div>
+        <span class="section-label">TOKENOMICS</span>
+        <h2>Simple. Transparent.<br>Wild.</h2>
+    </div>
 
-</div><!-- /.bg1-wrap -->
+    <div class="token-grid">
+        <div class="token-card">🪙<h3>1,000,000,000</h3>
+            <p>Total Supply</p></div>
+        <div class="token-card">🛡<h3>0%</h3>
+            <p>Tax</p></div>
+        <div class="token-card">🔒<h3>LP Burned</h3>
+            <p>Forever</p></div>
+        <div class="token-card">👥<h3>Community</h3>
+            <p>Owned</p></div>
+    </div>
+</section>
 
-<!-- ===== FINAL CTA ===== -->
-<div class="cta-section">
-  <div class="cta-tagline">
-    The house is burning.<br>
-    <span>Are you in?</span>
-  </div>
-  <a class="btn-buy" href="https://swap.pump.fun/?input=So11111111111111111111111111111111111111112&output=8dgXXcuXFsbJrve3euwbThR7PssgeTFzBw9Zg1dGpump">Buy $OG</a>
-</div>
+<section class="roadmap" id="roadmap">
+    <div>
+        <span class="section-label">ROADMAP</span>
+        <h2>Four steps.<br>One wild journey.</h2>
+    </div>
 
-<!-- ===== FOOTER ===== -->
+    <div class="roadmap-grid">
+        <div class="step"><b>1</b>
+            <h3>Floppy appears</h3>
+            <p>A wild caracal enters the blockchain.</p></div>
+        <div class="step"><b>2</b>
+            <h3>Ears go viral</h3>
+            <p>The world discovers his majestic ears.</p></div>
+        <div class="step"><b>3</b>
+            <h3>Community takes over</h3>
+            <p>The gang grows. The meme spreads.</p></div>
+        <div class="step"><b>4</b>
+            <h3>Caracal season begins</h3>
+            <p>The jungle is ours.</p></div>
+    </div>
+</section>
+
+<section class="cta">
+
+    <img class="cta-img" src="src/images/img_16.png" alt="Caracal" loading="lazy"/>
+
+    <div class="cta-text">
+        <h2>Join the Floppy Gang 🐾</h2>
+        <p>The ears are listening.<br>The chart is watching.<br>The caracal is serious.</p>
+
+        <div class="buttons">
+            <a class="btn primary" href="#">✈ Buy $FLOPCAT</a>
+            <a class="btn secondary" href="#">✈ Join Telegram</a>
+        </div>
+    </div>
+</section>
+
 <footer>
-  $OG is a meme coin with no intrinsic value or expectation of financial return.<br>
-  This is not financial advice. Do your own research. Or don't. This is fine.<br><br>
-  &copy; 2026 $OG — Everything Burns Eventually&#8482;
+    <div class="logo"> <img src="src/images/logo.png" alt="Floppy Caracal"/><span>FLOPPY<br>CARACAL</span></div>
+    <p>© 2026 Floppy Caracal. All rights reserved.</p>
 </footer>
 
-<!-- ===== SOUND BUTTON ===== -->
-<div id="soundHint">click to enable sound</div>
-<button id="soundBtn" title="Toggle campfire sound">🔇</button>
-
-<script>
-// Copy CA
-function copyCA(el) {
-  const text = el.querySelector('.ca-text').textContent.trim();
-  const notice = document.getElementById('caCopied');
-  navigator.clipboard.writeText(text).then(() => {
-    notice.classList.add('show');
-    setTimeout(() => notice.classList.remove('show'), 2000);
-  }).catch(() => {
-    // fallback: select text
-    const range = document.createRange();
-    range.selectNode(el.querySelector('.ca-text'));
-    window.getSelection().removeAllRanges();
-    window.getSelection().addRange(range);
-  });
-}
-
-// Subtle fire canvas
-(function() {
-  const canvas = document.getElementById('fireCanvas');
-  const ctx = canvas.getContext('2d');
-
-  function resize() {
-    canvas.width  = window.innerWidth;
-    canvas.height = 120;
-  }
-  resize();
-  window.addEventListener('resize', () => { resize(); init(); });
-
-  const CELL = 4;
-  let cols, rows, grid;
-
-  function init() {
-    cols = Math.ceil(canvas.width / CELL);
-    rows = Math.ceil(canvas.height / CELL) + 2;
-    grid = new Uint8Array(cols * rows);
-  }
-  init();
-
-  // palette: transparent -> dark brown -> orange -> yellow
-  const palette = [];
-  for (let i = 0; i < 256; i++) {
-    let r, g, b, a;
-    if (i < 40) {
-      r = 0; g = 0; b = 0; a = 0;
-    } else if (i < 100) {
-      const t = (i - 40) / 60;
-      r = Math.round(80 * t); g = 0; b = 0; a = Math.round(180 * t);
-    } else if (i < 180) {
-      const t = (i - 100) / 80;
-      r = 80 + Math.round(175 * t); g = Math.round(90 * t); b = 0; a = 200 + Math.round(40 * t);
-    } else {
-      const t = (i - 180) / 75;
-      r = 255; g = 90 + Math.round(165 * t); b = Math.round(60 * t); a = 240;
-    }
-    palette.push([
-      Math.min(r, 255),
-      Math.min(g, 255),
-      Math.min(b, 255),
-      Math.min(a, 255)
-    ]);
-  }
-
-  function step() {
-    // seed bottom row
-    for (let x = 0; x < cols; x++) {
-      grid[(rows - 1) * cols + x] = Math.random() > 0.08
-        ? 180 + Math.floor(Math.random() * 75)
-        : 0;
-    }
-    for (let y = 0; y < rows - 1; y++) {
-      for (let x = 0; x < cols; x++) {
-        const b = grid[(y + 1) * cols + x];
-        const l = x > 0        ? grid[(y + 1) * cols + x - 1] : b;
-        const r = x < cols - 1 ? grid[(y + 1) * cols + x + 1] : b;
-        const u = y < rows - 2 ? grid[(y + 2) * cols + x] : b;
-        grid[y * cols + x] = Math.max(0, ((b + l + r + u) / 4 - (Math.random() * 18 + 4)) | 0);
-      }
-    }
-  }
-
-  function draw() {
-    const imgData = ctx.createImageData(canvas.width, canvas.height);
-    const d = imgData.data;
-    for (let cy = 0; cy < rows; cy++) {
-      for (let cx = 0; cx < cols; cx++) {
-        const v = grid[cy * cols + cx];
-        const [r, g, b, a] = palette[v];
-        const px = cx * CELL;
-        const py = cy * CELL;
-        for (let dy = 0; dy < CELL && py + dy < canvas.height; dy++) {
-          for (let dx = 0; dx < CELL && px + dx < canvas.width; dx++) {
-            const idx = ((py + dy) * canvas.width + (px + dx)) * 4;
-            d[idx]     = r;
-            d[idx + 1] = g;
-            d[idx + 2] = b;
-            d[idx + 3] = a;
-          }
-        }
-      }
-    }
-    ctx.putImageData(imgData, 0, 0);
-  }
-
-  function loop() { step(); draw(); requestAnimationFrame(loop); }
-  loop();
-})();
-
-// ===== CAMPFIRE SOUND =====
-(function() {
-  const audio = new Audio('fire.mp3');
-  audio.loop = true;
-  audio.volume = 0;
-
-  const btn  = document.getElementById('soundBtn');
-  const hint = document.getElementById('soundHint');
-  let isPlaying = false;
-
-  setTimeout(() => {
-    hint.classList.add('show');
-    setTimeout(() => hint.classList.remove('show'), 3500);
-  }, 1500);
-
-  function fadeIn() {
-    audio.play();
-    let v = audio.volume;
-    const t = setInterval(() => {
-      v = Math.min(1, v + 0.05);
-      audio.volume = v;
-      if (v >= 1) clearInterval(t);
-    }, 80);
-  }
-
-  function fadeOut() {
-    let v = audio.volume;
-    const t = setInterval(() => {
-      v = Math.max(0, v - 0.05);
-      audio.volume = v;
-      if (v <= 0) { clearInterval(t); audio.pause(); }
-    }, 80);
-  }
-
-  function startSound() {
-    if (isPlaying) return;
-    isPlaying = true;
-    btn.textContent = '🔥';
-    btn.classList.add('playing');
-    hint.classList.remove('show');
-    fadeIn();
-  }
-
-  function stopSound() {
-    if (!isPlaying) return;
-    isPlaying = false;
-    btn.textContent = '🔇';
-    btn.classList.remove('playing');
-    fadeOut();
-  }
-
-  btn.addEventListener('click', e => {
-    e.stopPropagation();
-    isPlaying ? stopSound() : startSound();
-  });
-
-  document.addEventListener('click', e => {
-    if (!btn.contains(e.target) && !isPlaying) startSound();
-  });
-})();
-</script>
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<script src="src/js/script.js"></script>
 </body>
 </html>
